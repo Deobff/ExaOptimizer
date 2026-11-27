@@ -1,5 +1,4 @@
-# EXA V5 — Source Restoration
-
+# EXA V5 
 | File | Purpose |
 |---|---|
 | `launcher/` | Source of ExaLauncher.exe (shell: check update, download zip, extract, launch) |
