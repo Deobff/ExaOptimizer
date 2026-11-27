@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXA V5Alpha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        body {
+            width: 100%; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: #07070f;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0ff;
+            overflow: hidden;
+        }
+
+        /* ---- Animated background ---- */
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(74, 122, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74, 122, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridShift 20s linear infinite;
+        }
+
+        @keyframes gridShift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(48px); }
+        }
+
+        .bg-radial {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(74, 122, 255, 0.07) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .bg-noise {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse 80% 40% at 50% 100%, rgba(74, 122, 255, 0.05) 0%, transparent 60%);
+        }
+
+        /* ---- Content ---- */
+        .content {
+            animation: fadeIn 0.4s ease both;
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column;
+            align-items: flex-start;
+            width: 420px;
+        }
+
+        .eyebrow {
+            display: flex; align-items: center; gap: 8px;
+            opacity: 0; transform: translateY(8px);
+            animation: fadeUp 0.5s ease 0.1s forwards;
+            margin-bottom: 16px;
+        }
+
+        .eyebrow-line {
+            width: 24px; height: 1px;
+            background: linear-gradient(90deg, #4a7aff, transparent);
+        }
+
+        .eyebrow-text {
+            font-size: 11px; font-weight: 500;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: #4a7aff;
+        }
+
+        .logo {
+            font-size: 72px; font-weight: 800;
+            letter-spacing: -0.04em; line-height: 1;
+            color: #f0f0ff;
+            opacity: 0; transform: translateY(12px);
+            animation: fadeUp 0.55s ease 0.2s forwards;
+            margin-bottom: 1rem;
+        }
+
+        .logo span {
+            color: #4a7aff;
+        }
+
+        .actions {
+            display: flex; gap: 10px; width: 100%;
+            opacity: 0; transform: translateY(8px);
+            animation: fadeUp 0.5s ease 0.45s forwards;
+        }
+
+        .btn {
+            padding: 11px 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px; font-weight: 600;
+            border: none; border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            letter-spacing: 0.01em;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: #4a7aff;
+            color: #fff;
+            position: relative; overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+        }
+
+        .btn-primary:hover { background: #5a88ff; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(74,122,255,0.25); }
+        .btn-primary:active { transform: translateY(0); box-shadow: none; }
+
+        .btn-ghost {
+            padding: 11px 24px;
+            background: rgba(255,255,255,0.04);
+            color: #70709a;
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .btn-ghost:hover { background: rgba(255,255,255,0.07); color: #a0a0c0; border-color: rgba(255,255,255,0.12); }
+
+        /* ---- Status bar ---- */
+        .status-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: 36px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+            border-top: 1px solid rgba(74,122,255,0.1);
+            background: rgba(7,7,15,0.92);
+            z-index: 100;
+        }
+
+        .status-left {
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .ver-tag {
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #4a7aff;
+            background: rgba(74,122,255,0.12);
+            border: 1px solid rgba(74,122,255,0.25);
+            border-radius: 4px;
+            padding: 2px 7px;
+        }
+
+        .ver-sep {
+            font-size: 11px; color: #252540;
+        }
+
+        .ver-desc {
+            font-size: 11px; font-weight: 500;
+            color: #50507a;
+            letter-spacing: 0.01em;
+        }
+
+        .status-right {
+            font-size: 11px; color: #28283c;
+        }
+
+        .status-bar { opacity: 0; animation: fadeIn 0.5s ease 0.7s forwards; }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* ---- Star canvas ---- */
+
+        .name-dev {
+            color: #34d399; font-weight: 600;
+        }
+        .name-creator {
+            color: #f5c542; font-weight: 700;
+        }
+
+        #starCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 1;
+        }
+
+        /* ---- Decorative orbs ---- */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .orb-1 {
+            width: 300px; height: 300px;
+            background: rgba(74, 122, 255, 0.06);
+            top: -80px; right: -80px;
+        }
+
+        .orb-2 {
+            width: 200px; height: 200px;
+            background: rgba(74, 122, 255, 0.04);
+            bottom: 60px; left: -60px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starCanvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-radial"></div>
+    <div class="bg-noise"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="content">
+        <div class="eyebrow">
+            <div class="eyebrow-line"></div>
+            <span class="eyebrow-text">Network Optimizer &nbsp;·&nbsp; Alpha 260430</span>
+        </div>
+        <div class="logo">EXA<span>V5Alpha</span></div>
+        <hr>
+        <hr>
+        <div class="actions">
+            <button class="btn btn-primary" onclick="enterLogin()">Continue</button>
+            <button class="btn btn-ghost" onclick="exitApp()">Exit</button>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-left">
+            <span class="ver-tag">Alpha</span>
+            <span class="ver-sep">·</span>
+            <span class="ver-desc">Alpha version client</span>
+        </div>
+        <span class="status-right">Produced by <span class="name-dev">R.Chen</span> &amp; <span class="name-creator">Exa</span></span>
+    </div>
+    <div style="position:fixed;bottom:8px;right:12px;font-size:12px;opacity:0.5;font-family:'JetBrains Mono',monospace;color:#f0f0ff;pointer-events:none;">v5.1</div>
+
+    <script>
+        function enterLogin() {
+            document.querySelector('.content').style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+            document.querySelector('.content').style.opacity = '0';
+            document.querySelector('.content').style.transform = 'translateY(-8px)';
+            setTimeout(function() {
+                if (window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage(JSON.stringify({ command: 'navigateTo', page: 'login.html' }));
+                } else {
+                    window.location.href = 'login.html';
+                }
+            }, 380);
+        }
+        function exitApp() { window.close(); }
+
+        // ---- Star field ----
+        (function() {
+            var canvas = document.getElementById('starCanvas');
+            var ctx = canvas.getContext('2d');
+            var stars = [];
+            var NUM = 80;
+
+            function resize() {
+                canvas.width  = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            function rand(min, max) { return min + Math.random() * (max - min); }
+
+            function createStar() {
+                // Spawn across the top edge and left edge (top-left region)
+                var edge = Math.random() < 0.6 ? 'top' : 'left';
+                var x = edge === 'top'  ? rand(-canvas.width * 0.2, canvas.width * 0.7)  : rand(-60, canvas.width * 0.1);
+                var y = edge === 'top'  ? rand(-60, canvas.height * 0.2) : rand(-60, canvas.height * 0.5);
+                return {
+                    x: x, y: y,
+                    size:   rand(1, 2.5),
+                    speed:  rand(0.6, 2.2),          // pixels per frame along diagonal
+                    angle:  rand(38, 52) * Math.PI / 180, // roughly 45° (top-left → bottom-right)
+                    opacity: rand(0.4, 1),
+                    twinkleSpeed: rand(0.01, 0.04),
+                    twinkleDir: Math.random() < 0.5 ? 1 : -1,
+                    trail:  rand(6, 22),              // trail length
+                    active: true
+                };
+            }
+
+            for (var i = 0; i < NUM; i++) {
+                var s = createStar();
+                // Spread initial positions across whole screen
+                s.x = rand(-100, canvas.width * 0.8);
+                s.y = rand(-100, canvas.height * 0.8);
+                stars.push(s);
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (var i = 0; i < stars.length; i++) {
+                    var s = stars[i];
+
+                    // Twinkle
+                    s.opacity += s.twinkleSpeed * s.twinkleDir;
+                    if (s.opacity >= 1)   { s.opacity = 1;   s.twinkleDir = -1; }
+                    if (s.opacity <= 0.1) { s.opacity = 0.1; s.twinkleDir =  1; }
+
+                    // Move along diagonal
+                    var dx = Math.cos(s.angle) * s.speed;
+                    var dy = Math.sin(s.angle) * s.speed;
+                    s.x += dx;
+                    s.y += dy;
+
+                    // Recycle when off-screen
+                    if (s.x > canvas.width + 60 || s.y > canvas.height + 60) {
+                        stars[i] = createStar();
+                        continue;
+                    }
+
+                    // Draw trail
+                    var tx = s.x - Math.cos(s.angle) * s.trail;
+                    var ty = s.y - Math.sin(s.angle) * s.trail;
+                    var grad = ctx.createLinearGradient(tx, ty, s.x, s.y);
+                    grad.addColorStop(0, 'rgba(74,122,255,0)');
+                    grad.addColorStop(1, 'rgba(160,190,255,' + (s.opacity * 0.6) + ')');
+
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(s.x, s.y);
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = s.size * 0.6;
+                    ctx.stroke();
+
+                    // Draw star dot
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size * 0.9, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(180, 210, 255, ' + s.opacity + ')';
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') enterLogin();
+            if (e.key === 'Escape') exitApp();
+        });
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    </script>
+</body>
+</html>

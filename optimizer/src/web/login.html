@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXA V5Alpha — Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        body {
+            width: 100%; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: #07070f;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0ff;
+        }
+
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(74, 122, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74, 122, 255, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        .bg-radial {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse 50% 40% at 50% 0%, rgba(74, 122, 255, 0.06) 0%, transparent 70%);
+        }
+
+        .card {
+            animation: fadeIn 0.4s ease both;
+            position: relative; z-index: 2;
+            width: 100%; max-width: 380px;
+            background: rgba(12, 12, 22, 0.95);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(74,122,255,0.05);
+            animation: slideUp 0.45s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            display: flex; align-items: center; gap: 14px;
+            margin-bottom: 44px;
+        }
+
+        .brand-icon {
+            width: 40px; height: 40px; flex-shrink: 0;
+            background: rgba(74, 122, 255, 0.1);
+            border: 1px solid rgba(74, 122, 255, 0.2);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .brand-icon svg { width: 18px; height: 18px; }
+
+        .brand-title {
+            font-size: 16px; font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #f0f0ff;
+        }
+
+        .brand-sub {
+            font-size: 12px; color: #50507a;
+            margin-top: 2px;
+        }
+
+        .field { margin-bottom: 14px; }
+
+        .field-label {
+            display: block;
+            font-size: 12px; font-weight: 500;
+            color: #8080a0; margin-bottom: 7px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: #f0f0ff;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .field-input::placeholder { color: #30304a; }
+
+        .field-input:focus {
+            border-color: #4a7aff;
+            background: rgba(74, 122, 255, 0.04);
+            box-shadow: 0 0 0 3px rgba(74, 122, 255, 0.1);
+        }
+
+        .remember-row {
+            display: flex; align-items: center; gap: 6px;
+            margin-top: 0.75rem; margin-bottom: 6px;
+        }
+
+        .remember-row input[type="checkbox"] {
+            appearance: none; -webkit-appearance: none;
+            width: 14px; height: 14px; flex-shrink: 0;
+            border: 0.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .remember-row input[type="checkbox"]:checked {
+            background: #378ADD;
+            border-color: #378ADD;
+        }
+
+        .remember-row label {
+            font-size: 12px; color: #888;
+            cursor: pointer; user-select: none;
+        }
+
+        .hwid-box {
+            margin-top: 10px; padding: 10px 13px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .hwid-label {
+            font-size: 10px; font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            color: #30304a; margin-bottom: 5px;
+        }
+
+        .hwid-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px; color: #50507a;
+            word-break: break-all; line-height: 1.6;
+        }
+
+        .btn-verify {
+            display: block; width: 100%;
+            margin-top: 20px; padding: 12px;
+            background: #4a7aff;
+            color: #fff;
+            border: none; border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative; overflow: hidden;
+        }
+
+        .btn-verify::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+        }
+
+        .btn-verify:hover { background: #5a88ff; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(74,122,255,0.3); }
+        .btn-verify:active { transform: translateY(0); box-shadow: none; }
+        .btn-verify:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .status-msg {
+            margin-top: 12px; padding: 10px 13px;
+            border-radius: 8px; font-size: 12px;
+            display: none; line-height: 1.5;
+        }
+
+        .status-msg.is-error {
+            display: block;
+            background: rgba(255, 80, 80, 0.07);
+            border: 1px solid rgba(255, 80, 80, 0.18);
+            color: #ff6b6b;
+        }
+
+        .status-msg.is-success {
+            display: block;
+            background: rgba(52, 211, 153, 0.07);
+            border: 1px solid rgba(52, 211, 153, 0.18);
+            color: #34d399;
+        }
+
+        .footer-note {
+            margin-top: 20px; padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 11px; color: #30304a;
+            text-align: center;
+        }
+
+
+
+
+        .status-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: 36px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+            border-top: 1px solid rgba(74,122,255,0.1);
+            background: rgba(7,7,15,0.92);
+            z-index: 100;
+        }
+
+        .status-left {
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .ver-tag {
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #4a7aff;
+            background: rgba(74,122,255,0.12);
+            border: 1px solid rgba(74,122,255,0.25);
+            border-radius: 4px;
+            padding: 2px 7px;
+        }
+
+        .ver-sep {
+            font-size: 11px; color: #252540;
+        }
+
+        .ver-desc {
+            font-size: 11px; font-weight: 500;
+            color: #50507a;
+            letter-spacing: 0.01em;
+        }
+
+        .status-right {
+            font-size: 11px; color: #28283c;
+        }
+
+
+        .name-dev {
+            color: #34d399; font-weight: 600;
+        }
+        .name-creator {
+            color: #f5c542; font-weight: 700;
+        }
+
+        #starCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starCanvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-radial"></div>
+
+    <div class="status-bar">
+        <div class="status-left">
+            <span class="ver-tag">Alpha</span>
+            <span class="ver-sep">·</span>
+            <span class="ver-desc">Alpha version client</span>
+        </div>
+        <span class="status-right">Produced by <span class="name-dev">R.Chen</span> &amp; <span class="name-creator">Exa</span></span>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="brand-icon">
+                <svg viewBox="0 0 18 18" fill="none">
+                    <rect x="3.5" y="8" width="11" height="7.5" rx="1.5" stroke="#4a7aff" stroke-width="1.3"/>
+                    <path d="M6 8V6a3 3 0 016 0v2" stroke="#4a7aff" stroke-width="1.3" stroke-linecap="round"/>
+                    <circle cx="9" cy="11.5" r="1.1" fill="#4a7aff"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-title">EXA V5Alpha</div>
+                <div class="brand-sub">Device authentication</div>
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="field-label">Username</label>
+            <input type="text" class="field-input" id="usernameInput" placeholder="Enter your username" maxlength="32" autocomplete="off">
+            <div class="remember-row">
+                <input type="checkbox" id="rememberCheck">
+                <label for="rememberCheck">Remember username</label>
+            </div>
+        </div>
+
+        <div class="hwid-box" id="hwidBox">
+            <div class="hwid-label">Hardware ID</div>
+            <div class="hwid-value" id="hwidValue"></div>
+        </div>
+
+        <button class="btn-verify" id="verifyBtn" onclick="verifyUser()">Verify</button>
+
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="footer-note">Your license is bound to your hardware ID</div>
+    </div>
+
+    <script>
+        var isWebView2 = !!(window.chrome && window.chrome.webview);
+        var currentHWID = null;
+
+        if (isWebView2) {
+            window.chrome.webview.addEventListener('message', function(event) {
+                var data = event.data;
+                if (data.command === 'hwidResponse') {
+                    currentHWID = data.hwid;
+                    document.getElementById('hwidValue').textContent = currentHWID;
+                    document.getElementById('hwidBox').style.display = 'block';
+                } else if (data.command === 'licenseResponse') {
+                    onLicenseResult(data);
+                }
+            });
+        }
+
+        window.addEventListener('load', function() {
+            if (isWebView2) window.chrome.webview.postMessage(JSON.stringify({ command: 'getHWID' }));
+            var saved = localStorage.getItem('exa_username');
+            if (saved) {
+                document.getElementById('usernameInput').value = saved;
+                document.getElementById('rememberCheck').checked = true;
+            }
+        });
+
+        function verifyUser() {
+            var username = document.getElementById('usernameInput').value.trim();
+            var btn = document.getElementById('verifyBtn');
+            clearStatus();
+            if (!username) { showStatus('Please enter a username.', 'error'); return; }
+            if (document.getElementById('rememberCheck').checked) {
+                localStorage.setItem('exa_username', username);
+            } else {
+                localStorage.removeItem('exa_username');
+            }
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+            if (isWebView2) {
+                window.chrome.webview.postMessage(JSON.stringify({ command: 'checkLicense', username: username }));
+            } else {
+                showStatus('WebView2 environment required.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Verify';
+            }
+        }
+
+        function onLicenseResult(data) {
+            var btn = document.getElementById('verifyBtn');
+            btn.disabled = false;
+            btn.textContent = 'Verify';
+            if (data.valid) {
+                var username = data.username || document.getElementById('usernameInput').value.trim();
+                var prefix = data.prefix || '';
+                var display = prefix ? '[' + prefix + '] ' + username : username;
+                showStatus('Welcome back, ' + display, 'success');
+                setTimeout(function() {
+                    window.chrome.webview.postMessage(JSON.stringify({ command: 'navigateTo', page: 'index.html', username: username }));
+                }, 1200);
+            } else {
+                showStatus('License not valid. Contact administrator.', 'error');
+            }
+        }
+
+        function showStatus(msg, type) {
+            var el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg is-' + type;
+        }
+
+        function clearStatus() {
+            var el = document.getElementById('statusMsg');
+            el.textContent = '';
+            el.className = 'status-msg';
+        }
+
+        document.getElementById('usernameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifyUser();
+        });
+    
+        // ---- Star field ----
+        (function() {
+            var canvas = document.getElementById('starCanvas');
+            var ctx = canvas.getContext('2d');
+            var stars = [];
+            var NUM = 80;
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resize();
+            window.addEventListener('resize', resize);
+            function rand(min, max) { return min + Math.random() * (max - min); }
+            function createStar() {
+                var edge = Math.random() < 0.6 ? 'top' : 'left';
+                var x = edge === 'top' ? rand(-canvas.width * 0.2, canvas.width * 0.7) : rand(-60, canvas.width * 0.1);
+                var y = edge === 'top' ? rand(-60, canvas.height * 0.2) : rand(-60, canvas.height * 0.5);
+                return { x: x, y: y, size: rand(1, 2.5), speed: rand(0.6, 2.2),
+                    angle: rand(38, 52) * Math.PI / 180, opacity: rand(0.4, 1),
+                    twinkleSpeed: rand(0.01, 0.04), twinkleDir: Math.random() < 0.5 ? 1 : -1,
+                    trail: rand(6, 22) };
+            }
+            for (var i = 0; i < NUM; i++) {
+                var s = createStar();
+                s.x = rand(-100, canvas.width * 0.8);
+                s.y = rand(-100, canvas.height * 0.8);
+                stars.push(s);
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < stars.length; i++) {
+                    var s = stars[i];
+                    s.opacity += s.twinkleSpeed * s.twinkleDir;
+                    if (s.opacity >= 1)   { s.opacity = 1;   s.twinkleDir = -1; }
+                    if (s.opacity <= 0.1) { s.opacity = 0.1; s.twinkleDir =  1; }
+                    s.x += Math.cos(s.angle) * s.speed;
+                    s.y += Math.sin(s.angle) * s.speed;
+                    if (s.x > canvas.width + 60 || s.y > canvas.height + 60) { stars[i] = createStar(); continue; }
+                    var tx = s.x - Math.cos(s.angle) * s.trail;
+                    var ty = s.y - Math.sin(s.angle) * s.trail;
+                    var grad = ctx.createLinearGradient(tx, ty, s.x, s.y);
+                    grad.addColorStop(0, 'rgba(74,122,255,0)');
+                    grad.addColorStop(1, 'rgba(160,190,255,' + (s.opacity * 0.6) + ')');
+                    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y);
+                    ctx.strokeStyle = grad; ctx.lineWidth = s.size * 0.6; ctx.stroke();
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.size * 0.9, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(180,210,255,' + s.opacity + ')'; ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+    </script>
+</body>
+</html>

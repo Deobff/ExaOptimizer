@@ -1,0 +1,5 @@
+#include <windows.h>
+
+101 RCDATA "web/start.html"
+102 RCDATA "web/login.html"
+103 RCDATA "web/index.html"
